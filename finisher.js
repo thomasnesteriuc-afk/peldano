@@ -9,9 +9,11 @@
  *     AMRAP       6–10 min, 3–4 ejercicios, se cuentan las vueltas.                 Registro: cantidad de vueltas al final.
  *     INTERVALOS  30 s trabajo / 30 s descanso, 3–4 ejercicios, 6–10 min.           Registro: nada (manda el timer).
  * · Calibración: más largo → menos reps por ejercicio (ritmo más sostenido). Intensidad: cansar y transpirar, nunca el fallo.
- * · Ejercicios por CATEGORÍA (explosivo cuerpo entero, piernas, desplazamiento/cardio, core dinámico): rotan entre sesiones
+ * · Ejercicios por CATEGORÍA (piernas, desplazamiento/cardio, core dinámico; los explosivos quedaron en stand-by): rotan entre sesiones
  *   dentro del formato fijo; cada vuelta mezcla categorías distintas.
- * · Día Piernas: SIN saltos ni impacto (sin burpees, sentadilla con salto, soga, skipping, jumping jacks ni plank jacks).
+ * · ACONDICIONAMIENTO, no trabajo muscular (01/12): cada ejercicio tiene carga por zona y el finisher no carga lo ya cargado en la sesión.
+ *   Tirón y Empuje: nada de hombro ni muñeca (soga, skipping, jumping jacks, sentadillas, zancadas, subida al banco, rodilla al codo de pie).
+ *   Piernas: sin impacto ni carga de rodilla media/alta (rodilla al codo, jacks sin salto, marcha, boxeo de sombra, mountain climbers en banco).
  * · Salteable con un toque (queda registrado). Lo recorta el plan de 60 min solo bajando la duración (ver FIN_DURACION).
  * · Técnica: `fuente` (texto de la app, Guía de Yerai) o `revisado` ('entrenador' = revisado; 'pendiente' = texto de Claude
  *   a revisar por el entrenador). No se inventan fuentes.
@@ -27,16 +29,30 @@ const FIN_NOMBRE = { vueltas:'VUELTAS', emom:'EMOM', amrap:'AMRAP', intervalos:'
 const FIN_DURACION = { vueltas:{ completo:10, reducido:5 }, emom:{ completo:10, reducido:5 }, amrap:{ completo:10, reducido:6 }, intervalos:{ completo:9, reducido:6 } };
 const FIN_CATS = ['explosivo', 'piernas', 'cardio', 'core'];
 // tempo = segundos por repetición a ritmo cómodo; par = se cuentan alternando lados (reps pares); impacto = saltos / aterrizajes.
+// CARGA POR ZONA (01/12): finC(hombro, codo, muñeca, lumbar, rodilla) con 0 = ninguna, 1 = baja, 2 = media, 3 = alta. Mismas zonas que carga.js más rodilla.
+// Son ESTIMACIONES de Claude, pendientes de revisión del entrenador (FIN_CARGA_REVISADO).
+// `dias` = en qué días puede salir (la lista que pidió Thomás para cada día). dias:[] = en stand-by (no se borra, no sale ningún día).
+const FIN_CARGA_REVISADO = 'pendiente';
+const finC = (hombro, codo, muneca, lumbar, rodilla) => ({ hombro, codo, 'muñeca':muneca, lumbar, rodilla });
+const FIN_ARRIBA = ['tiron', 'empuje'], FIN_PIERNAS = ['piernas'];
 const FIN_EJ = {
-  burpee:     { n:'Burpees', cat:'explosivo', tempo:3.5, impacto:true, unidad:'reps', cue:'Abajo, plancha, volvé y saltá. Ritmo sostenible: si perdés la forma, hacelos sin salto.', revisado:'pendiente' },
-  jumpsquat:  { n:'Sentadilla con salto', cat:'explosivo', tempo:2.0, impacto:true, unidad:'reps', cue:'Sentadilla y salto explosivo, aterrizaje blando con las rodillas en línea con los pies.', revisado:'pendiente' },
-  sentadilla: { n:'Sentadilla', cat:'piernas', tempo:2.5, impacto:false, unidad:'reps', cue:'Bajá hasta que los muslos queden paralelos al suelo, espalda neutra y talones apoyados.', fuente:'Guía de Yerai Alonso (texto de la app)' },
-  zancadas:   { n:'Zancadas', cat:'piernas', tempo:2.5, impacto:false, par:true, unidad:'reps', cue:'Adelantá una pierna y flexioná la rodilla a 90°, volvé y cambiá de pierna.', fuente:'Guía de Yerai Alonso (texto de la app)' },
-  skipping:   { n:'Skipping', cat:'cardio', tempo:0.6, impacto:true, unidad:'s', cue:'Corrida en el lugar subiendo las rodillas a la cadera, ritmo alto.', revisado:'pendiente' },
-  jacks:      { n:'Jumping jacks', cat:'cardio', tempo:1.1, impacto:true, unidad:'s', cue:'Ritmo parejo, brazos completos arriba, aterrizaje suave.', revisado:'pendiente' },
-  soga:       { n:'Soga', cat:'cardio', tempo:0.55, impacto:true, unidad:'s', equipo:'Soga', cue:'Saltos cortos y livianos, muñecas sueltas, aterrizá en la punta de los pies.', revisado:'pendiente' },
-  mountain:   { n:'Mountain climbers', cat:'core', tempo:1.0, impacto:false, unidad:'s', cue:'Plancha alta, cadera baja, llevá una rodilla al pecho y alterná rápido.', revisado:'pendiente' },
-  plankjacks: { n:'Plank jacks', cat:'core', tempo:1.4, impacto:true, unidad:'s', cue:'En plancha alta, abrí y cerrá los pies saltando como en un jumping jack, sin mover la cadera.', revisado:'pendiente' }
+  burpee:     { n:'Burpees', dias:[], carga:finC(2, 2, 3, 2, 2), cat:'explosivo', tempo:3.5, impacto:true, unidad:'reps', cue:'Abajo, plancha, volvé y saltá. Ritmo sostenible: si perdés la forma, hacelos sin salto.', revisado:'pendiente' },
+  jumpsquat:  { n:'Sentadilla con salto', dias:[], carga:finC(0, 0, 0, 1, 3), cat:'explosivo', tempo:2.0, impacto:true, unidad:'reps', cue:'Sentadilla y salto explosivo, aterrizaje blando con las rodillas en línea con los pies.', revisado:'pendiente' },
+  sentadilla: { n:'Sentadilla', dias:FIN_ARRIBA, carga:finC(0, 0, 0, 1, 2), cat:'piernas', tempo:2.5, impacto:false, unidad:'reps', cue:'Bajá hasta que los muslos queden paralelos al suelo, espalda neutra y talones apoyados.', fuente:'Guía de Yerai Alonso (texto de la app)' },
+  zancadas:   { n:'Zancadas', dias:FIN_ARRIBA, carga:finC(0, 0, 0, 1, 2), cat:'piernas', tempo:2.5, impacto:false, par:true, unidad:'reps', cue:'Adelantá una pierna y flexioná la rodilla a 90°, volvé y cambiá de pierna.', fuente:'Guía de Yerai Alonso (texto de la app)' },
+  subida:     { n:'Subida al banco rápida', dias:FIN_ARRIBA, carga:finC(0, 0, 0, 1, 2), cat:'piernas', tempo:1.8, impacto:false, par:true, unidad:'reps', equipo:'Banco', cue:'Subí y bajá del banco a ritmo vivo, alternando la pierna que sube. Pie entero apoyado y sin saltar.', revisado:'pendiente' },
+  skipping:   { n:'Skipping', dias:FIN_ARRIBA, carga:finC(0, 0, 0, 0, 2), cat:'cardio', tempo:0.6, impacto:true, unidad:'s', cue:'Corrida en el lugar subiendo las rodillas a la cadera, ritmo alto.', revisado:'pendiente' },
+  jacks:      { n:'Jumping jacks', dias:FIN_ARRIBA, carga:finC(1, 0, 0, 0, 1), cat:'cardio', tempo:1.1, impacto:true, unidad:'s', cue:'Ritmo parejo, brazos completos arriba, aterrizaje suave.', revisado:'pendiente' },
+  soga:       { n:'Soga', dias:FIN_ARRIBA, carga:finC(1, 1, 1, 0, 1), cat:'cardio', tempo:0.55, impacto:true, unidad:'s', equipo:'Soga', cue:'Saltos cortos y livianos, muñecas sueltas, aterrizá en la punta de los pies.', revisado:'pendiente' },
+  rodcodo:    { n:'Rodilla al codo de pie', dias:FIN_ARRIBA.concat(FIN_PIERNAS), carga:finC(0, 0, 0, 1, 1), cat:'core', tempo:1.2, impacto:false, unidad:'s', cue:'De pie, llevá una rodilla hacia el codo contrario y alterná a ritmo vivo, sin saltar.', revisado:'pendiente' },
+  // Solo día de Piernas: sin impacto y con poca carga de piernas
+  jackssuaves:{ n:'Jumping jacks suaves (sin salto)', dias:FIN_PIERNAS, carga:finC(1, 0, 0, 0, 1), cat:'cardio', tempo:1.2, impacto:false, unidad:'s', cue:'Sin saltar: abrí un pie al costado mientras subís los brazos, volvé y cambiá de lado.', revisado:'pendiente' },
+  marcha:     { n:'Marcha rápida con rodillas altas', dias:FIN_PIERNAS, carga:finC(0, 0, 0, 0, 1), cat:'cardio', tempo:0.8, impacto:false, unidad:'s', cue:'Marchá rápido en el lugar subiendo las rodillas, siempre con un pie en el piso, braceando.', revisado:'pendiente' },
+  boxeo:      { n:'Boxeo de sombra', dias:FIN_PIERNAS, carga:finC(1, 1, 0, 1, 0), cat:'cardio', tempo:0.6, impacto:false, unidad:'s', cue:'De pie, golpes rectos al aire alternando brazos, rotando el tronco, a ritmo vivo.', revisado:'pendiente' },
+  mountainbanco:{ n:'Mountain climbers con manos en banco', dias:FIN_PIERNAS, carga:finC(1, 1, 2, 1, 1), cat:'core', tempo:1.0, impacto:false, unidad:'s', equipo:'Banco', cue:'Manos en el banco y cuerpo en línea: llevá una rodilla al pecho y alterná a ritmo vivo, sin saltar.', revisado:'pendiente' },
+  // En stand-by desde el 01/12 (cargan hombro y muñeca)
+  mountain:   { n:'Mountain climbers', dias:[], carga:finC(2, 1, 3, 1, 1), cat:'core', tempo:1.0, impacto:false, unidad:'s', cue:'Plancha alta, cadera baja, llevá una rodilla al pecho y alterná rápido.', revisado:'pendiente' },
+  plankjacks: { n:'Plank jacks', dias:[], carga:finC(2, 1, 3, 2, 1), cat:'core', tempo:1.4, impacto:true, unidad:'s', cue:'En plancha alta, abrí y cerrá los pies saltando como en un jumping jack, sin mover la cadera.', revisado:'pendiente' }
 };
 const FIN_TRANS = 3, FIN_DESC_VUELTAS = 30, FIN_PREP = 5;
 
@@ -60,18 +76,35 @@ function finisherMinutos(){
   return p ? p.finisher : finisherDuraciones().completo;
 }
 
-// ---------- ejercicios del día: por categoría, rotando, sin impacto en Piernas ----------
-function finDisponibles(dia){
+// ---------- ejercicios del día: sin cargar lo ya cargado, por categoría y rotando ----------
+// El finisher es ACONDICIONAMIENTO (pulsaciones y transpirar), no trabajo muscular (pedido de Thomás, 01/12). Tres filtros:
+//   1. La lista del día (FIN_EJ.dias).
+//   2. Regla del día: Tirón y Empuje, nada con carga de hombro o muñeca media/alta. Piernas, nada con impacto ni con carga de rodilla media/alta.
+//   3. Carga de la sesión de hoy (carga.js): en toda zona que ya llegó a carga ALTA, nada con carga media o alta en esa zona.
+//      (carga.js todavía no acumula rodilla —Fase 3 de la plaza—: la rodilla la cubre la regla de Piernas.)
+const FIN_CARGA_MEDIA = 2;
+function finZonasAltas(session){
+  if(!session || !session.length || typeof cargaDeSesion !== 'function') return [];
+  const tot = cargaDeSesion(session);
+  return CARGA_ZONAS.filter(z => tot[z] >= CARGA_UMBRAL[z].alta);
+}
+function finPermitido(e, dia, altas){
+  if(!e.dias.includes(dia)) return false;
+  if(dia === 'piernas'){ if(e.impacto || e.carga.rodilla >= FIN_CARGA_MEDIA) return false; }
+  else if(e.carga.hombro >= FIN_CARGA_MEDIA || e.carga['muñeca'] >= FIN_CARGA_MEDIA) return false;
+  return !(altas || []).some(z => (e.carga[z] || 0) >= FIN_CARGA_MEDIA);
+}
+function finDisponibles(dia, altas){
   return Object.keys(FIN_EJ).filter(k => {
     const e = FIN_EJ[k];
-    if(dia === 'piernas' && e.impacto) return false;                       // Piernas: sin saltos ni impacto
+    if(!finPermitido(e, dia, altas)) return false;
     if(e.equipo && !myEquip.includes(e.equipo)) return false;
     return true;
   });
 }
 // n ejercicios de categorías distintas (la rotación cambia con la semilla); si n supera las categorías, se repiten con otro ejercicio.
-function finSeleccion(n, dia, semilla){
-  const disp = finDisponibles(dia), porCat = {};
+function finSeleccion(n, dia, semilla, altas){
+  const disp = finDisponibles(dia, altas), porCat = {};
   disp.forEach(k => (porCat[FIN_EJ[k].cat] = porCat[FIN_EJ[k].cat] || []).push(k));
   const cats = FIN_CATS.filter(c => porCat[c]);
   if(!cats.length) return [];
@@ -151,16 +184,22 @@ function finTxt(fmt, e, d){
   if(d.tipo === 'lado') return d.n + ' por lado';
   return d.n + ' reps';
 }
-// El plan de hoy: { formato, nombre, minutos, ejercicios:[{k,n,cat,reps,txt,cue,revisado|fuente}], ... según formato }
-function finisherArmar(fmt, D, dia, semilla){
-  const claves = finSeleccion(Math.min(finNEjercicios(fmt, D), finDisponibles(dia).length), dia, semilla);
+// El plan de hoy: { formato, nombre, minutos, ejercicios:[{k,n,cat,reps,txt,cue,carga,revisado|fuente}], ... según formato }. `altas` = zonas ya en carga alta en la sesión.
+function finisherArmar(fmt, D, dia, semilla, altas){
+  const claves = finSeleccion(Math.min(finNEjercicios(fmt, D), finDisponibles(dia, altas).length), dia, semilla, altas);
   const ejs = claves.map(k => FIN_EJ[k]), cal = finCalibrar(fmt, D, ejs);
   const plan = Object.assign({ formato:fmt, nombre:FIN_NOMBRE[fmt], minutos:D, dia }, cal);
-  plan.ejercicios = claves.map((k, i) => ({ k, n:FIN_EJ[k].n, cat:FIN_EJ[k].cat, impacto:FIN_EJ[k].impacto, reps:cal.reps[i], dosis:cal.dosis[i], txt:finTxt(fmt, FIN_EJ[k], cal.dosis[i]), cue:FIN_EJ[k].cue, revisado:FIN_EJ[k].revisado, fuente:FIN_EJ[k].fuente }));
+  plan.ejercicios = claves.map((k, i) => ({ k, n:FIN_EJ[k].n, cat:FIN_EJ[k].cat, impacto:FIN_EJ[k].impacto, carga:FIN_EJ[k].carga, reps:cal.reps[i], dosis:cal.dosis[i], txt:finTxt(fmt, FIN_EJ[k], cal.dosis[i]), cue:FIN_EJ[k].cue, revisado:FIN_EJ[k].revisado, fuente:FIN_EJ[k].fuente }));
   return plan;
 }
+// La sesión de fuerza de hoy: la que está dibujada (si es del mismo día) o la que arma el motor.
+function finSesionDeHoy(){
+  const s = window.__sesionActual;
+  if(s && s.dia === dayFocus) return s;
+  return (typeof generateSession === 'function') ? generateSession(dayFocus) : null;
+}
 function finisherPlanHoy(){
-  return finisherArmar(finisherFormatoBloque(), finisherMinutos(), dayFocus, (stats.sessions || 0) + (stats.varOffset || 0));
+  return finisherArmar(finisherFormatoBloque(), finisherMinutos(), dayFocus, (stats.sessions || 0) + (stats.varOffset || 0), finZonasAltas(finSesionDeHoy()));
 }
 const finTitulo = p => p.nombre + ' · ' + p.minutos + ' min';
 

@@ -13,7 +13,7 @@
  *
  * Solo toca pedidos del propio sitio. Lo externo (los enlaces a YouTube) pasa directo y es opcional.
  */
-const VERSION = '706bac72ac00';
+const VERSION = '7658cae3c6e3';
 const CACHE = 'peldano-' + VERSION;
 const ASSETS = [
   './',

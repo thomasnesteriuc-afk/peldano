@@ -1389,7 +1389,8 @@ const PP_REF = {
 function ppValor(op){ return (typeof op === 'number') ? op : (parseInt(op, 10) || 0); }          // '10+' -> 10, '60+' -> 60
 function puntoDePartidaNumero(pat, N){
   const L = LADDERS[pat], r0 = PP_REF[pat].ref, n = L.rungs.length, rung = i => exByName(L.rungs[i]);
-  const piso = i => SKILL_REQ[L.rungs[i]] ? skillStep(rung(i)) : getCeilings(rung(i)).bajo;
+  // FASE 2 (01/12, tabla aprobada por Thomás): en los dinámicos el piso de ubicación es el arranque de 5 reps (el peldaño nuevo arranca en 5); isométricos y habilidades, como siempre.
+  const piso = i => SKILL_REQ[L.rungs[i]] ? skillStep(rung(i)) : (isStatic(rung(i)) ? getCeilings(rung(i)).bajo : Math.min(getCeilings(rung(i)).bajo, ARRANQUE_REPS));
   const tope = i => SKILL_REQ[L.rungs[i]] ? SKILL_REQ[L.rungs[i]].v : getCeilings(rung(i)).medio;
   if(N <= 0) return { k:0, objetivo:piso(0), regla:'cero' };
   if(N >= tope(r0)) return (r0 + 1 >= n) ? { k:n, objetivo:null, regla:'completa' } : { k:r0 + 1, objetivo:piso(r0 + 1), regla:'dominada' };
@@ -1416,6 +1417,7 @@ function aplicarPuntoNumero(pat, opcion){
   if(p.k < L.rungs.length){
     const ex = exByName(L.rungs[p.k]), st = ensureProg(ex);
     st.target = p.objetivo;
+    if(!SKILL_REQ[ex.name] && !isStatic(ex) && p.objetivo !== null && p.objetivo < getCeilings(ex).bajo) st.arranque = true;   // ubicado por debajo del piso normal: arranca en 5 (ver rangoDe)
     if(SKILL_REQ[ex.name]) st.best = (p.regla === 'exacto') ? N : 0;
   }
   profile.ppNumero = profile.ppNumero || {}; profile.ppNumero[pat] = opcion;
@@ -4046,7 +4048,7 @@ function guardarRPEDespuesDeSesion(){
   });
   // Salto del circuito: jump squat (Squat plío) / zancada con salto / skater jumps, rotando con la semilla. Dosis fija
   // (SALTO_REPS por ronda), sin marcas. Con carga 1 no entra.
-  const salto = (dia === 'piernas' && carga >= 2 && !habEx.some(h => h._skill === 'sissy'))   // con el sissy squat de habilidad no se combinan saltos el mismo día (Thomás, 01/12)
+  const salto = (dia === 'piernas' && carga >= 2 && !habEx.some(h => h._skill === 'sissy' && cargaDe(h).rodilla >= 3))   // con el sissy squat de rodilla ALTA (etapas 3 y 4) no se combinan saltos el mismo día; en las etapas 1–2 (media) sí (Thomás, 01/12)
     ? (() => { const c = ['Squat plío', 'Zancada con salto', 'Skater jumps'].map(exByName).filter(e => e && isDoable(e)); return c.length ? c[seed % c.length] : null; })()
     : null;
   const soga = (dia === 'piernas') ? crearSoga() : null;

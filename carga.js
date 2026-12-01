@@ -24,7 +24,7 @@ const CARGA_UMBRAL = { hombro:{ alta:22, max:32 }, codo:{ alta:28, max:40 }, 'mu
 // ---------- RODILLA (Fase 3 de la plaza, 01/12): quinta zona ----------
 // Pistol, sissy, saltos y cosaca cargan la rodilla (pedido de Thomás). Tabla aparte (nivel 0–3, mismo criterio): por patrón y por ejercicio.
 // Son ESTIMACIONES de Claude, `revisado:'pendiente'` (CARGA_RODILLA_REVISADO). Todo lo que no figura (empuje, tirón, core, cadera, glúteo) = 0.
-const CARGA_RODILLA_REVISADO = 'pendiente';
+const CARGA_RODILLA_REVISADO = 'entrenador';   // aprobada por Thomás el 01/12 (rodilla y las cargas de los 29 ejercicios de la plaza)
 const CARGA_RODILLA_PATRON = { squat:2, squat_uni:2, sissy:2, power_legs:2, lateral:2, calf:1 };
 const CARGA_RODILLA_NOMBRE = {
   'Sentadilla asistida (a caja)':1, 'Sentadillas':2, 'Sentadilla profunda':3, 'Sentadilla sumo':2,

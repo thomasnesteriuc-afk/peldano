@@ -4,7 +4,7 @@
  * Problema real: Empuje con pseudo push-ups → pike push-ups → flexiones → remo en anillas. Son patrones distintos, pero los
  * tres primeros cargan fuerte el hombro anterior y el remo en anillas exige estabilidad de hombro: terminó con el hombro fatigado.
  *
- * Cada ejercicio lleva carga en 4 zonas (hombro, codo, muñeca, lumbar): 0 = ninguna, 1 = baja, 2 = media, 3 = alta.
+ * Cada ejercicio lleva carga en 5 zonas (hombro, codo, muñeca, lumbar y, desde la Fase 3 de la plaza, rodilla): 0 = ninguna, 1 = baja, 2 = media, 3 = alta.
  * Las etiquetas que ya existían en las habilidades (Planche y Front Lever: codo/bíceps ALTA, ENCARGO Etapa 5) se respetan;
  * el resto las completó Claude y están marcadas `revisado:'pendiente'` (tabla CARGA_PATRON / CARGA_NOMBRE) a revisar por Thomás.
  *
@@ -16,10 +16,25 @@
  *             carga en esa zona (ej.: remo en anillas → australiana o remo en barra) y, si no hay, se saca.
  * La habilidad y la primera ancla del día NUNCA se tocan; sí el segundo ancla y los accesorios.
  */
-const CARGA_ZONAS = ['hombro', 'codo', 'muñeca', 'lumbar'];
+const CARGA_ZONAS = ['hombro', 'codo', 'muñeca', 'lumbar', 'rodilla'];
 const CARGA_TXT = ['ninguna', 'baja', 'media', 'alta'];
 // Umbrales en puntos (nivel x series). ALTA = "ya acumuló carga alta"; MAX = tope duro de la sesión.
-const CARGA_UMBRAL = { hombro:{ alta:22, max:32 }, codo:{ alta:28, max:40 }, 'muñeca':{ alta:24, max:32 }, lumbar:{ alta:24, max:34 } };
+const CARGA_UMBRAL = { hombro:{ alta:22, max:32 }, codo:{ alta:28, max:40 }, 'muñeca':{ alta:24, max:32 }, lumbar:{ alta:24, max:34 }, rodilla:{ alta:24, max:40 } };   // rodilla (Fase 3, 01/12): umbrales estimados por Claude, a revisar
+
+// ---------- RODILLA (Fase 3 de la plaza, 01/12): quinta zona ----------
+// Pistol, sissy, saltos y cosaca cargan la rodilla (pedido de Thomás). Tabla aparte (nivel 0–3, mismo criterio): por patrón y por ejercicio.
+// Son ESTIMACIONES de Claude, `revisado:'pendiente'` (CARGA_RODILLA_REVISADO). Todo lo que no figura (empuje, tirón, core, cadera, glúteo) = 0.
+const CARGA_RODILLA_REVISADO = 'pendiente';
+const CARGA_RODILLA_PATRON = { squat:2, squat_uni:2, sissy:2, power_legs:2, lateral:2, calf:1 };
+const CARGA_RODILLA_NOMBRE = {
+  'Sentadilla asistida (a caja)':1, 'Sentadillas':2, 'Sentadilla profunda':3, 'Sentadilla sumo':2,
+  'Subida al banco':2, 'Zancada estática':2, 'Bulgarian squat':2, 'Búlgara lenta':3, 'Pistol a banco':3, 'Pistol squat asistido':3, 'Pistol squat':3,
+  'Sissy squat asistido (rango parcial)':2, 'Sissy squat asistido (rango completo)':2, 'Sissy squat sin manos (rango parcial)':3, 'Sissy squat':3,
+  'Squat plío':2, 'Zancada con salto':3, 'Skater jumps':3,
+  'Sentadilla cosaca asistida (agarrado de un poste)':1, 'Sentadilla cosaca':2, 'Sentadilla cosaca con pausa':2, 'Sentadilla cosaca de lado a lado':2, 'Descenso pélvico':1,
+  'Elevación de talones a dos piernas':0, 'Elevación de talones a una pierna':1, 'Elevación de talones a una pierna lenta':1, 'Saltitos a una pierna':2,
+  'Peso muerto a una pierna con mochila':1
+};
 
 // Carga base por patrón de escalera: [hombro, codo, muñeca, lumbar]
 const CARGA_PATRON = {
@@ -61,7 +76,8 @@ const CARGA_NOMBRE = {
 // Carga de un ejercicio: { hombro, codo, muñeca, lumbar } en 0-3. Lo que no está en ninguna tabla se asume baja en lo que toca (1,1,1,0).
 function cargaDe(ex){
   const v = (ex && CARGA_NOMBRE[ex.name]) || (ex && CARGA_PATRON[ex.pattern]) || [1, 1, 1, 0];
-  return { hombro:v[0], codo:v[1], 'muñeca':v[2], lumbar:v[3] };
+  const rod = (ex && CARGA_RODILLA_NOMBRE[ex.name] !== undefined) ? CARGA_RODILLA_NOMBRE[ex.name] : ((ex && CARGA_RODILLA_PATRON[ex.pattern]) || 0);
+  return { hombro:v[0], codo:v[1], 'muñeca':v[2], lumbar:v[3], rodilla:rod };
 }
 // Puntos que aporta un ejercicio con `series` series.
 // El core cuenta SOLO en lumbar (el pedido suma habilidad, anclas, accesorios y aproximación; la plancha o el colgado del core no entran en hombro/codo/muñeca).

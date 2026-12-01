@@ -48,10 +48,10 @@ function estCerrar(){
   if(typeof alarmaSoltar === 'function'){ alarmaSoltar('est'); alarmaReset('est:'); }
   const ov = document.getElementById('est-ov'); if(ov) ov.classList.remove('open');
 }
-function estiramientosAbrir(){
+function estiramientosAbrir(opts){
   estCerrar();
-  const plan = estiramientosPlan();
-  estT = { plan, idx:0, lado:1, prep:true, acum:0, t0:Date.now(), corriendo:true, terminado:false, int:null, pintado:'' };
+  const plan = (opts && opts.plan) || estiramientosPlan();
+  estT = { plan, idx:0, lado:1, prep:true, acum:0, t0:Date.now(), corriendo:true, terminado:false, int:null, pintado:'', modo:(opts && opts.modo) || 'est', titulo:(opts && opts.titulo) || 'ESTIRAMIENTOS', fin:(opts && opts.fin) || 'Estiramientos terminados' };
   estT.int = setInterval(estTick, 250);
   estOverlay().classList.add('open');
   if(typeof alarmaDesbloquear === 'function'){ alarmaDesbloquear(); alarmaReset('est:'); alarmaMantener('est'); }   // alarma (11/11): sonido destrabado con el toque + pantalla encendida
@@ -89,12 +89,12 @@ function estPintar(){
   let cuerpo;
   if(t.terminado){
     cuerpo = '<div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;">' +
-      '<div style="font-size:44px;">✓</div><div style="font-size:20px; font-weight:800;">Estiramientos terminados</div></div>' +
+      '<div style="font-size:44px;">✓</div><div style="font-size:20px; font-weight:800;">' + (t.fin || 'Estiramientos terminados') + '</div></div>' +
       '<button class="primary" id="est-ok" style="width:100%; min-height:56px;">Listo</button>';
   } else {
     const p = t.plan[t.idx], sig = t.plan[t.idx + 1];
     const titulo = t.prep ? 'Prepárate' : p.n, sub = t.prep ? (t.plan[0].n) : (p.lados === 2 ? 'Lado ' + t.lado + ' de 2' : '');
-    cuerpo = '<div style="display:flex; justify-content:space-between; font-weight:800; font-size:16px; letter-spacing:.06em;"><span>ESTIRAMIENTOS</span><span>' + (t.prep ? '' : (t.idx + 1) + ' de ' + t.plan.length) + '</span></div>' +
+    cuerpo = '<div style="display:flex; justify-content:space-between; font-weight:800; font-size:16px; letter-spacing:.06em;"><span>' + (t.titulo || 'ESTIRAMIENTOS') + '</span><span>' + (t.prep ? '' : (t.idx + 1) + ' de ' + t.plan.length) + '</span></div>' +
       '<div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">' +
         '<div style="font-size:26px; font-weight:800; line-height:1.15; overflow-wrap:anywhere;">' + titulo + '</div>' +
         (sub ? '<div style="font-size:18px; font-weight:700; margin-top:4px;">' + sub + '</div>' : '') +
@@ -111,7 +111,7 @@ function estPintar(){
   if(q('est-pausa')) q('est-pausa').onclick = () => { const tt = estT; if(!tt) return; if(tt.corriendo){ tt.acum = estTranscurrido(); tt.corriendo = false; } else { tt.t0 = Date.now(); tt.corriendo = true; } tt.pintado = ''; estTick(); };
   if(q('est-sig')) q('est-sig').onclick = () => { estAvanzar(); if(estT) { estT.pintado = ''; estTick(); } };
   if(q('est-salir')) q('est-salir').onclick = estCerrar;
-  if(q('est-ok')) q('est-ok').onclick = () => { estRegistrar(); estCerrar(); if(typeof renderDay === 'function') renderDay(); };
+  if(q('est-ok')) q('est-ok').onclick = () => { const calma = t.modo === 'calma'; if(calma) calmaRegistrar(); else estRegistrar(); estCerrar(); if(typeof renderDay === 'function') renderDay(); };
 }
 // Queda anotado (fecha) cuántas veces se hizo; no toca el ciclo de 3 días ni el bloque mensual.
 function estRegistrar(){
@@ -122,4 +122,33 @@ function estRegistrar(){
   try{ if(typeof saveState === 'function') saveState(); }catch(e){ /* no bloquear */ }
 }
 
+
+// ===== VUELTA A LA CALMA (01/12; texto de Thomás, revisado:"entrenador") =====
+// 2–3 min, opcional y salteable, MISMO reproductor que los estiramientos. Piernas: flexor de cadera de pie (45 s por lado) + isquios de pie (30 s por lado).
+// Tirón y Empuje: además pecho en poste (30 s por lado). Los de pie piden "Banco o escalón"; sin banco quedan los estiramientos de siempre (media rodilla / pierna estirada).
+// Reemplaza a la lista vieja "Estiramiento de cierre" (código en _archivo/estiramiento-de-cierre-retirado.js).
+const CALMA_REVISADO = 'entrenador';
+const CALMA_EJ = {
+  flexor: { n:'Estiramiento de flexor de cadera de pie', seg:45, lados:2, banco:true, d:'Empeine del pie de atrás apoyado en un banco, rodilla de atrás apuntando al piso. Enrollá la pelvis (cola hacia adelante y abajo), apretá el glúteo de la pierna de atrás y llevá la cadera apenas hacia adelante sin arquear la espalda.' },
+  isquios:{ n:'Estiramiento de isquios de pie', seg:30, lados:2, banco:true, d:'Talón en un banco bajo, pierna estirada, punta del pie hacia arriba. Inclinate desde la cadera con la espalda recta hasta sentir que tira atrás del muslo.' },
+  pecho:  { n:'Estiramiento de pecho en poste', seg:30, lados:2, d:'Antebrazo apoyado en un poste a la altura del hombro; girá el cuerpo hacia el lado contrario, despacio.' }
+};
+function calmaPlan(dia){
+  const d = dia || (typeof dayFocus !== 'undefined' ? dayFocus : 'piernas'), banco = myEquip.includes('Banco');
+  const via = (e, zonaVieja) => {
+    if(e.banco && !banco){ const z = STRETCH_BY_ZONE[zonaVieja]; return { n:z.n, d:z.d, seg:30, lados:2 }; }
+    return { n:e.n, d:e.d, seg:e.seg, lados:e.lados };
+  };
+  const lista = [via(CALMA_EJ.flexor, 'flexor_cadera'), via(CALMA_EJ.isquios, 'isquios')];
+  if(d === 'tiron' || d === 'empuje') lista.push(via(CALMA_EJ.pecho));
+  return lista.map(p => ({ zona:'calma', n:p.n, d:p.d, seg:p.seg, lados:p.lados, dosis:p.seg + ' s por lado' }));
+}
+// Segundos de la vuelta a la calma de hoy (incluye los 5 s para acomodarse).
+function calmaSegundos(dia){ return estiramientosSegundos(calmaPlan(dia)) + EST_PREP; }
+function calmaAbrir(){ estiramientosAbrir({ plan:calmaPlan(), modo:'calma', titulo:'VUELTA A LA CALMA', fin:'Vuelta a la calma terminada' }); }
+function calmaRegistrar(){
+  stats.calmaHechas = (stats.calmaHechas || 0) + 1;
+  if(typeof dayVueltaSaltada !== 'undefined') dayVueltaSaltada = true;       // hecha: la tarjeta desaparece de la sesión de hoy
+  try{ if(typeof saveState === 'function') saveState(); }catch(e){ /* no bloquear */ }
+}
 console.log('✅ estiramientos.js cargado');

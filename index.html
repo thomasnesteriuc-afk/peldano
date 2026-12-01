@@ -962,9 +962,10 @@ const LEGS = [
   {name:"Búlgara lenta", muscles:"Cuádriceps y glúteos", desc:"Como la búlgara (pie de atrás en un banco o paralela baja), con la bajada de 3 segundos y una pausa abajo.", dif:3, equipo:"Banco", revisado:"entrenador"},
   {name:"Pistol a banco", muscles:"Cuádriceps, glúteos y equilibrio", desc:"Parado sobre una pierna frente a un banco, sentate en el banco bajando a una pierna y volvé a pararte, con la otra pierna estirada al frente.", dif:3, equipo:"Banco", revisado:"entrenador"},
   // Rama sissy squat (desde la búlgara). Carga de rodilla ALTA.
-  {name:"Sissy squat asistido (rango parcial)", muscles:"Cuádriceps", desc:"Agarrado de un poste, con el cuerpo inclinado hacia atrás y las rodillas yendo hacia adelante, bajá una parte del recorrido y volvé.", dif:3, revisado:"entrenador"},
-  {name:"Sissy squat asistido (rango completo)", muscles:"Cuádriceps", desc:"Agarrado de un poste, igual que el anterior pero bajando todo el recorrido.", dif:4, revisado:"entrenador"},
-  {name:"Sissy squat", muscles:"Cuádriceps", desc:"Sin agarrarte de nada: cuerpo inclinado hacia atrás, rodillas hacia adelante, bajá todo el recorrido y volvé.", dif:5, revisado:"entrenador"},
+  {name:"Sissy squat asistido (rango parcial)", muscles:"Cuádriceps", desc:"Agarrado de un poste, con el cuerpo inclinado hacia atrás y las rodillas yendo hacia adelante, bajá una parte del recorrido y volvé.", dif:2, revisado:"entrenador"},
+  {name:"Sissy squat asistido (rango completo)", muscles:"Cuádriceps", desc:"Agarrado de un poste, igual que el anterior pero bajando todo el recorrido.", dif:3, revisado:"entrenador"},
+  {name:"Sissy squat sin manos (rango parcial)", muscles:"Cuádriceps", desc:"Sin agarrarte de nada, con el cuerpo inclinado hacia atrás y las rodillas yendo hacia adelante, bajá una parte del recorrido y volvé.", dif:4, revisado:"entrenador"},
+  {name:"Sissy squat", muscles:"Cuádriceps", desc:"Sin agarrarte de nada (sin manos, rango completo): cuerpo inclinado hacia atrás, rodillas hacia adelante, bajá todo el recorrido y volvé.", dif:5, revisado:"entrenador"},
   // Cadera (bisagra): los peldaños 1 a 4 ya existían (buenos días, con apoyo, sin apoyo y con bajada lenta)
   {name:"Peso muerto a una pierna repeticiones y media", muscles:"Isquiotibiales, glúteo y equilibrio", desc:"Peso muerto a una pierna: bajás, subís hasta la mitad, volvés a bajar y recién ahí subís del todo. Eso es una repetición.", dif:4, revisado:"entrenador"},
   {name:"Peso muerto a una pierna con mochila", muscles:"Isquiotibiales, glúteo y equilibrio", desc:"Peso muerto a una pierna sosteniendo una mochila con botellas contra el pecho.", dif:4, revisado:"entrenador"},
@@ -1112,8 +1113,8 @@ const LADDERS = {
   squat:{gate:null, rungs:["Sentadilla asistida (a caja)","Sentadillas","Sentadilla profunda"]},
   // Tren inferior unilateral (spec 23/9): progresión hacia búlgara y pistol. Se abre al dominar Sentadillas.
   squat_uni:{gate:"Sentadillas", rungs:["Subida al banco","Zancada estática","Bulgarian squat","Búlgara lenta","Pistol a banco","Pistol squat asistido","Pistol squat"]},
-  // Rama sissy squat (plaza 24/11): se abre al dominar la búlgara. Carga de rodilla ALTA. (Todavía no entra en las sesiones: falta aprobar sus requisitos medibles.)
-  sissy:{gate:"Bulgarian squat", rungs:["Sissy squat asistido (rango parcial)","Sissy squat asistido (rango completo)","Sissy squat"]},
+  // Rama sissy squat (plaza 24/11, requisitos de Thomás 01/12): se abre al dominar la búlgara. Etapas 3 y 4 con carga de rodilla ALTA. Entra en las sesiones de Piernas como habilidad.
+  sissy:{gate:"Bulgarian squat", rungs:["Sissy squat asistido (rango parcial)","Sissy squat asistido (rango completo)","Sissy squat sin manos (rango parcial)","Sissy squat"]},
   power_legs:{gate:"Sentadillas", rungs:["Squat plío"]},
   hinge_uni:{gate:null, rungs:["Bisagra de cadera (buenos días)","Peso muerto a una pierna con apoyo","Peso muerto a una pierna","Peso muerto a una pierna con bajada lenta","Peso muerto a una pierna repeticiones y media","Peso muerto a una pierna con mochila"]},
   glute:{gate:null, rungs:["Hip thrust a dos piernas","Hip thrust a una pierna","Hip thrust a una pierna con pausa"]},
@@ -1178,7 +1179,8 @@ const HABILIDADES = {
   handstand:   { nombre:'Handstand',    tipo:'empuje', equilibrio:true,  etapas:['Pino en pared (asistido)','Pino'] },
   hspu:        { nombre:'HSPU',         tipo:'empuje', equilibrio:false, etapas:['Pike push up','Flexiones a pino'] },
   lsit:        { nombre:'L-Sit',        tipo:'empuje', equilibrio:false, etapas:['L-sit a tuck (en paralelas)','L-sit a una pierna','L-sit en paralelas'] },   // rama L-sit (plaza 24/11): tuck 30 s -> una pierna 20 s por lado -> L-sit 20 s
-  pistol:      { nombre:'Pistol Squat', tipo:'pierna', equilibrio:false, etapas:['Pistol squat asistido','Pistol squat'] }
+  pistol:      { nombre:'Pistol Squat', tipo:'pierna', equilibrio:false, etapas:['Pistol squat asistido','Pistol squat'] },
+  sissy:       { nombre:'Sissy Squat',  tipo:'pierna', equilibrio:false, etapas:['Sissy squat asistido (rango parcial)','Sissy squat asistido (rango completo)','Sissy squat sin manos (rango parcial)','Sissy squat'] }
 };
 const SKILL_REQ = {
   'Muscle up asistido con salto':{v:6},  'Muscle up asistido con pierna':{v:5}, 'Muscle up asistido con banda':{v:5},
@@ -1188,7 +1190,8 @@ const SKILL_REQ = {
   'Pino en pared (asistido)':{v:30},     'Pino':{v:15},
   'Pike push up':{v:12},                 'Flexiones a pino':{v:5},
   'L-sit a tuck (en paralelas)':{v:30},  'L-sit a una pierna':{v:20},  'L-sit en paralelas':{v:20},   'L sit en anillas':{v:15},
-  'Pistol squat asistido':{v:6},         'Pistol squat':{v:3}
+  'Pistol squat asistido':{v:6},         'Pistol squat':{v:3},
+  'Sissy squat asistido (rango parcial)':{v:8}, 'Sissy squat asistido (rango completo)':{v:8}, 'Sissy squat sin manos (rango parcial)':{v:6}, 'Sissy squat':{v:5}   // requisitos de Thomás (01/12): 3 × 8 · 3 × 8 · 3 × 6 · 3 × 5
 };
 function skillStep(ex){ return isStatic(ex) ? 5 : 1; }   // escalones de marca: 5 s en isométricos, 1 rep en dinámicos
 // Estado de una etapa: mejor marca, sesiones que cumplieron el requisito, y fracción lograda.
@@ -1340,7 +1343,7 @@ function fijarPuntoDePartida(pat, k){
       if(SKILL_REQ[nm]) st.best = Math.max(st.best || 0, SKILL_REQ[nm].v);
     } else {
       const st = progState[nm];
-      if(st){ st.mastered = false; st.regressed = false; if(SKILL_REQ[nm]) st.reqSes = 0; }   // bajar el punto: hay que volver a cumplirlo
+      if(st){ st.mastered = false; st.regressed = false; delete st.topSes; delete st.arranque; delete st.nuevo; if(SKILL_REQ[nm]) st.reqSes = 0; }   // bajar el punto: hay que volver a cumplirlo
     }
   });
   if(typeof saveState === 'function') saveState();
@@ -1404,7 +1407,7 @@ function aplicarPuntoNumero(pat, opcion){
     const ex = exByName(nm); if(!ex) return;
     let st = progState[nm];
     if(!st){ if(i >= p.k) return; st = ensureProg(ex); }               // los de arriba que nunca tuvieron estado no necesitan uno
-    st.regressed = false; st.costoSeg = 0; st.sobro = 0; st.cumpli = 0; st.costo = 0;
+    st.regressed = false; st.costoSeg = 0; st.sobro = 0; st.cumpli = 0; st.costo = 0; delete st.topSes; delete st.arranque; delete st.nuevo;
     st.target = tBase(ex);
     if(!SKILL_REQ[nm]){ delete st.best; delete st.reqSes; }
     if(i < p.k){ st.mastered = true; if(SKILL_REQ[nm]){ st.best = SKILL_REQ[nm].v; st.reqSes = 0; } }
@@ -2723,9 +2726,22 @@ function targetText(ex){
 function rangoAncho(ex){ return isStatic(ex) ? 5 : 2; }
 function rangoDe(ex){
   const c = getCeilings(ex), W = rangoAncho(ex), st = progState[ex.name];
+  // FASE 2 (01/12): el peldaño recién ganado ARRANCA en 5 reps (piso de arranque) y sube sesión a sesión hasta su piso normal.
+  const piso = (st && st.arranque && !isStatic(ex) && !SKILL_REQ[ex.name]) ? Math.min(c.bajo, ARRANQUE_REPS) : c.bajo;
   let lo = st && typeof st.target === 'number' ? st.target : tBase(ex);
-  lo = Math.max(c.bajo, Math.min(lo, Math.max(c.bajo, c.medio - W)));
-  return { min: lo, max: Math.min(lo + W, Math.max(c.medio, lo)), techo: c.medio, piso: c.bajo, ancho: W };
+  lo = Math.max(piso, Math.min(lo, Math.max(piso, c.medio - W)));
+  return { min: lo, max: Math.min(lo + W, Math.max(c.medio, lo)), techo: c.medio, piso, ancho: W };
+}
+// FASE 2 (01/12): criterio de ascenso para TODO ejercicio de fuerza = el mecanismo de siempre + estar en el tope del rango en 2 sesiones seguidas;
+// el peldaño nuevo arranca en 5 reps (dinámicos; los isométricos y las habilidades siguen con su piso / su requisito) y, si en su primera sesión no llegás, volvés al anterior.
+const SESIONES_TOPE = 2, ARRANQUE_REPS = 5;
+function arrancarSiguientePeldano(ex){
+  const L = LADDERS[ex.pattern]; if(!L) return;
+  const i = L.rungs.indexOf(ex.name); if(i < 0 || i + 1 >= L.rungs.length) return;
+  const nx = exByName(L.rungs[i + 1]); if(!nx || SKILL_REQ[nx.name] || isStatic(nx)) return;
+  const sn = progState[nx.name]; if(sn && (sn.mastered || (sn.marks || []).length)) return;      // ya lo hacías: no se vuelve a "arrancar"
+  const s = ensureProg(nx); s.nuevo = true;
+  if(getCeilings(nx).bajo > ARRANQUE_REPS){ s.arranque = true; s.target = ARRANQUE_REPS; }
 }
 function tStep(ex){ return isStatic(ex) ? 5 : 1; }   // +1 rep (+5 s en isométricos) por cada mejora (feedback por serie)
 function tFloor(ex){ return getCeilings(ex).bajo; }   // el piso del rango
@@ -2751,12 +2767,19 @@ function registerSeries(ex, marks){
   let event = 'steady';
   const R = rangoDe(ex), ceil = R.techo, paso = tStep(ex);
   st.target = R.min;                                                  // el mínimo del rango vigente (ya acomodado a su piso y a su techo)
-  if(ev.tipo === 'sube' && R.max >= ceil){
-    st.mastered = true;                                              // rango más alto del peldaño y la mitad o más Sobró -> siguiente peldaño
-    event = 'mastered'; st.costoSeg = 0;
+  const eraNuevo = !!st.nuevo; st.nuevo = false;                      // primera sesión de un peldaño recién ganado (ver más abajo)
+  if(eraNuevo && ev.tipo === 'costo2'){
+    // FASE 2 (01/12): en el peldaño NUEVO, si no llegás ("menos de 3 reps por serie": la app mide Costó/Cumplí/Sobró, no repeticiones, así que
+    // se traduce a 2 o más series Costó en la primera sesión), VUELVE al anterior (que sigue dominado). Recupera el nuevo cuando sale bien el anterior.
+    st.regressed = true; st.topSes = 0; st.costoSeg = 0; event = 'lowered';
+  } else if(ev.tipo === 'sube' && R.max >= ceil){
+    // FASE 2 (01/12): rango más alto del peldaño con la mitad o más Sobró, en SESIONES_TOPE (2) sesiones SEGUIDAS -> siguiente peldaño.
+    st.topSes = (st.topSes || 0) + 1; st.costoSeg = 0;
+    if(st.topSes >= SESIONES_TOPE){ st.mastered = true; st.topSes = 0; event = 'mastered'; arrancarSiguientePeldano(ex); }
   } else if(ev.tipo === 'sube'){
-    st.target = Math.min(R.min + paso, Math.max(R.piso, ceil - R.ancho)); event = 'raised'; st.costoSeg = 0;   // el rango sube 1 (8–10 → 9–11)
+    st.target = Math.min(R.min + paso, Math.max(R.piso, ceil - R.ancho)); event = 'raised'; st.costoSeg = 0; st.topSes = 0;   // el rango sube 1 (8–10 → 9–11)
   } else if(ev.tipo === 'costo2'){
+    st.topSes = 0;
     st.costoSeg = (st.costoSeg || 0) + 1;                            // 2 o más Costó: mismo rango; si se repite -> el rango baja 1
     if(st.costoSeg >= 2){
       if(R.min - paso >= R.piso) st.target = R.min - paso;
@@ -2764,8 +2787,9 @@ function registerSeries(ex, marks){
       st.costoSeg = 0; event = 'lowered';
     }
   } else {
-    st.costoSeg = 0;                                                 // igual / solo la última costó: sin señal de bajar
+    st.costoSeg = 0; st.topSes = 0;                                  // igual / solo la última costó: sin señal de bajar (y se corta la racha de sesiones en el tope)
   }
+  if(st.arranque && st.target >= getCeilings(ex).bajo) delete st.arranque;   // el arranque en 5 reps termina al llegar al piso normal del peldaño
   // Si cumplís/te sobra un ejercicio, cualquier ejercicio que había "bajado" hacia este vuelve a habilitarse para subir.
   if(ev.c === 0){
     if(st.regressed) st.regressed = false;
@@ -3647,26 +3671,44 @@ function coreAncla(){
   if(myEquip.includes('Paralelas')){ const e = exByName('Elevaciones de rodillas en paralelas'); return (e && isDoable(e)) ? e : null; }
   return null;
 }
+// ROTACIÓN DEL CORE (01/12, feedback real: "siento que los ejercicios de core se repiten siempre"). Cada categoría que rota (estabilidad = B; giro y flexión = A) tiene que
+// ofrecer AL MENOS 4 opciones sin piso y con el equipo marcado; si la lista corta del nivel no llega, se amplía con variantes de la plaza (ver abajo).
+// Regla: los 2 que rotan NO se repiten hasta que pasen al menos 2 sesiones del mismo tipo de día (stats.coreHist[dia] = las últimas 2 sesiones).
+const CORE_MIN_ROT = 4;
 function coreCandidatosA(anclaNombre){
   const rungsAncla = (LADDERS.core_colgado || {}).rungs || [];
-  const todos = CORE.filter(c => (c.pattern === 'core_oblicuo' || CORE_A_CADERA.includes(c.name)) && !rungsAncla.includes(c.name) && c.name !== anclaNombre && isDoable(c) && coreSinPisoOk(c));
-  if(!todos.length) return [];
-  const tope = Math.max.apply(null, todos.map(c => c.dif || 0));
-  return todos.filter(c => (c.dif || 0) >= Math.max(2, tope - 2));                  // de su nivel actual: sin volver a lo trivial
+  const base = c => (c.pattern === 'core_oblicuo' || CORE_A_CADERA.includes(c.name)) && !rungsAncla.includes(c.name) && c.name !== anclaNombre && hasEquip(c) && coreSinPisoOk(c);
+  const todos = CORE.filter(c => base(c) && isDoable(c));
+  const tope = todos.length ? Math.max.apply(null, todos.map(c => c.dif || 0)) : 2;
+  let out = todos.filter(c => (c.dif || 0) >= Math.max(2, tope - 2));                // de su nivel actual: sin volver a lo trivial
+  if(out.length < CORE_MIN_ROT){                                                   // pocas opciones: se suman variantes de la plaza todavía no habilitadas, de a un nivel de dificultad más
+    const extra = CORE.filter(c => base(c) && !out.includes(c) && (c.dif || 0) <= tope + 1).sort((a, b) => (a.dif || 0) - (b.dif || 0));
+    out = out.concat(extra);
+  }
+  return out;
 }
 function coreCandidatosB(){
   const L = coreNivelAnti();
   const base = CORE.filter(c => CORE_ANTI_NIVEL[c.name] !== undefined && hasEquip(c) && coreSinPisoOk(c));
-  const cerca = base.filter(c => CORE_ANTI_NIVEL[c.name] >= Math.max(1, L - 1) && CORE_ANTI_NIVEL[c.name] <= L);
-  return cerca.length ? cerca : base.filter(c => CORE_ANTI_NIVEL[c.name] <= L);                    // sin equivalente cercano: el más alto que haya por debajo
+  const ven = (lo, hi) => base.filter(c => CORE_ANTI_NIVEL[c.name] >= lo && CORE_ANTI_NIVEL[c.name] <= hi);
+  let out = ven(Math.max(1, L - 2), L);
+  if(out.length < CORE_MIN_ROT) out = ven(Math.max(1, L - 2), L + 1);              // un nivel más: variantes cercanas de la plaza
+  if(out.length < CORE_MIN_ROT) out = ven(1, 4);                                    // con poco equipo: todo lo que haya
+  return out.length ? out : base.filter(c => CORE_ANTI_NIVEL[c.name] <= L);
 }
-// El que hace más tiempo que no se hace (stats.coreUso[nombre] = nº de sesión) y, si hay otra opción, nunca uno de los de la sesión anterior del mismo tipo de día.
+// El que hace más tiempo que no se hace (stats.coreUso[nombre] = nº de sesión). NUNCA uno de las últimas 2 sesiones del mismo tipo de día; si no hay otra opción
+// (poco equipo), primero se relaja a "no el de la última sesión" y, en último caso, el menos usado.
 function coreElegir(cand, evitar, dia){
   const lista = cand.filter(c => !evitar.some(e => e.name === c.name));
   if(!lista.length) return null;
-  const uso = (stats && stats.coreUso) || {}, n = (stats && stats.coreN) || 0, ult = ((stats && stats.coreUltimo) || {})[dia] || [];
-  const ord = lista.map((c, i) => ({ c, rep: ult.includes(c.name) ? 1 : 0, u: (typeof uso[c.name] === 'number') ? uso[c.name] : -1, r: (i + n) % lista.length }))
-    .sort((a, b) => (a.rep - b.rep) || (a.u - b.u) || (a.r - b.r));
+  const uso = (stats && stats.coreUso) || {}, n = (stats && stats.coreN) || 0;
+  const hist = ((stats && stats.coreHist) || {})[dia] || [], ult = ((stats && stats.coreUltimo) || {})[dia] || [];
+  const dosSes = new Set([].concat(hist[0] || [], hist[1] || [], hist.length ? [] : ult));     // sin historial nuevo (datos viejos) se usa la última sesión
+  let pool = lista.filter(c => !dosSes.has(c.name));
+  if(!pool.length) pool = lista.filter(c => !(hist[0] || ult).includes(c.name));
+  if(!pool.length) pool = lista;
+  const ord = pool.map((c, i) => ({ c, u: (typeof uso[c.name] === 'number') ? uso[c.name] : -1, r: (i + n) % pool.length }))
+    .sort((a, b) => (a.u - b.u) || (a.r - b.r));
   return ord[0].c;
 }
 // Los DOS que rotan hoy: [anti-extensión (B), oblicuos / flexores de cadera (A)]. Con carga baja (arranque suave) solo el anti-extensión.
@@ -3691,7 +3733,11 @@ function registrarCoreUsado(ses){
   const core = (ses || []).filter(e => e._rol === 'core');
   (ses || []).filter(e => e._isq).forEach(e => { stats.coreUso[e.name] = stats.coreN; });   // el isquio del Bloque A alterna: se anota cuál fue
   core.forEach(e => { stats.coreUso[e.name] = stats.coreN; });
-  if(ses && ses.dia) stats.coreUltimo[ses.dia] = core.filter(e => !e._coreAncla).map(e => e.name);
+  if(ses && ses.dia){
+    const rot = core.filter(e => !e._coreAncla).map(e => e.name);
+    stats.coreUltimo[ses.dia] = rot;
+    stats.coreHist = stats.coreHist || {}; stats.coreHist[ses.dia] = [rot].concat((stats.coreHist[ses.dia] || []).slice(0, 1));   // las últimas 2 sesiones de este tipo de día (más reciente primero)
+  }
 }
 // ISQUIOTIBIALES del Bloque A (plaza 24/11): el peldaño ACTUAL de la escalera de cadera; si "Bandas" está marcado alterna con el curl femoral de pie con banda
 // (el que hace más tiempo que no se hace). No va en la plantilla del bloque mensual.
@@ -4000,7 +4046,7 @@ function guardarRPEDespuesDeSesion(){
   });
   // Salto del circuito: jump squat (Squat plío) / zancada con salto / skater jumps, rotando con la semilla. Dosis fija
   // (SALTO_REPS por ronda), sin marcas. Con carga 1 no entra.
-  const salto = (dia === 'piernas' && carga >= 2)
+  const salto = (dia === 'piernas' && carga >= 2 && !habEx.some(h => h._skill === 'sissy'))   // con el sissy squat de habilidad no se combinan saltos el mismo día (Thomás, 01/12)
     ? (() => { const c = ['Squat plío', 'Zancada con salto', 'Skater jumps'].map(exByName).filter(e => e && isDoable(e)); return c.length ? c[seed % c.length] : null; })()
     : null;
   const soga = (dia === 'piernas') ? crearSoga() : null;
@@ -4816,22 +4862,26 @@ function renderDay(){
   // FINISHER de acondicionamiento (obligatorio, se puede saltear con un toque y queda registrado).
   if(typeof renderFinisher === 'function') renderFinisher(c, session);
 
-  // Estiramiento de cierre, a medida de lo que se entrenó hoy.
-  const stretch = dayStretch(session);
-  if(stretch.length && !dayVueltaSaltada){   // vuelta a la calma: salteable con un toque (no se recorta nunca por tiempo)
+  // VUELTA A LA CALMA (01/12): 2–3 min con el mismo reproductor que los estiramientos; salteable con un toque (no se recorta nunca por tiempo).
+  // (La tarjeta vieja "Estiramiento de cierre" quedó en _archivo/estiramiento-de-cierre-retirado.js.)
+  if(!dayVueltaSaltada && typeof calmaPlan === 'function'){
+    const diaCalma = session.dia || dayFocus, planCalma = calmaPlan(diaCalma), segCalma = calmaSegundos(diaCalma);
     const stCard = document.createElement('div');
     stCard.className = 'summary-card';
+    stCard.id = 'calma-card';
     stCard.style.cssText = 'margin:10px 0;';
-    stCard.innerHTML = '<div id="stretch-head" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"><span style="font-weight:600;">Estiramiento de cierre · ' + stretch.length + ' · ~' + Math.max(4, Math.round(stretch.length * 1.2)) + ' min</span><span style="color:var(--text-dim);">' + (dayStretchOpen ? '▾' : '▸') + '</span></div>' +
-      txtExp('<div style="font-size:12px; color:var(--text-faint); margin-top:4px;">Los músculos que trabajaste hoy, mientras están calientes.</div>') +
-      (dayStretchOpen ? '<div style="margin-top:10px;">' + stretch.map(s => '<div style="padding:6px 0; border-top:1px solid var(--line);"><div style="font-size:14px; font-weight:600;">' + s.n + '</div><div style="font-size:13px; color:var(--text-dim); margin-top:1px;">' + s.d + '</div></div>').join('') + '</div>' : '');
+    stCard.innerHTML = '<div id="stretch-head" style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"><span style="font-weight:600;">Vuelta a la calma · ' + fmtDescanso(segCalma) + '</span><span style="color:var(--text-dim);">' + (dayStretchOpen ? '▾' : '▸') + '</span></div>' +
+      (dayStretchOpen ? '<div style="margin-top:10px;">' + planCalma.map(s => '<div style="padding:6px 0; border-top:1px solid var(--line);"><div style="font-size:14px; font-weight:600;">' + s.n + ' · ' + s.dosis + '</div>' +
+        '<details class="como-se-hace cs-lite" style="margin-top:2px;"><summary style="font-size:14px; font-weight:600; cursor:pointer;">Cómo se hace</summary><div style="font-size:13px; color:var(--text-dim); margin:4px 0 2px;">' + ((typeof descripcionHTML === 'function' && descripcionHTML(s.n)) || s.d) + '</div></details></div>').join('') + '</div>' : '');
     stCard.querySelector('#stretch-head').addEventListener('click', () => { dayStretchOpen = !dayStretchOpen; renderDay(); });
+    const go = document.createElement('button'); go.className = 'primary'; go.id = 'calma-start'; go.style.cssText = 'width:100%; min-height:48px; margin:10px 0 0;'; go.textContent = '▶ Empezar vuelta a la calma';
+    go.addEventListener('click', () => calmaAbrir());
+    stCard.appendChild(go);
     const sk = document.createElement('button'); sk.className = 'ghost'; sk.id = 'stretch-skip'; sk.style.cssText = 'width:100%; min-height:48px; margin:10px 0 0;'; sk.textContent = 'Saltear vuelta a la calma';
     sk.addEventListener('click', () => { dayVueltaSaltada = true; renderDay(); });
     stCard.appendChild(sk);
     c.appendChild(stCard);
   }
-
   const reg = document.createElement('button');
   reg.className = 'primary';
   reg.style.cssText = 'width:100%; margin-top:8px;';
